@@ -2055,7 +2055,17 @@ LRESULT CALLBACK WIN_WindowProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lPara
                 w = rect.right;
                 h = rect.bottom;
 
+                bool resized = false;
+                if (w != data->window->w || h != data->window->h) {
+                    resized = true;
+                }
+
                 SDL_SendWindowEvent(data->window, SDL_EVENT_WINDOW_RESIZED, w, h);
+
+                if (resized && data->in_modal_loop) {
+                    // Make sure we render with the new size immediately
+                    SDL_OnWindowLiveResizeUpdate(data->window);
+                }
             }
         }
 
